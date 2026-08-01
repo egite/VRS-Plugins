@@ -23,6 +23,10 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
             this.checkBoxIsTms = new System.Windows.Forms.CheckBox();
             this.labelInfo = new System.Windows.Forms.Label();
             this.labelFileCount = new System.Windows.Forms.Label();
+            this.labelControlPosition = new System.Windows.Forms.Label();
+            this.comboBoxControlPosition = new System.Windows.Forms.ComboBox();
+            this.labelSliderOrientation = new System.Windows.Forms.Label();
+            this.comboBoxSliderOrientation = new System.Windows.Forms.ComboBox();
             this.buttonOK = new System.Windows.Forms.Button();
             this.buttonCancel = new System.Windows.Forms.Button();
             this.SuspendLayout();
@@ -97,13 +101,49 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
             this.checkBoxIsTms.Text = "TMS coordinate scheme (default for MBTiles spec)";
             this.checkBoxIsTms.UseVisualStyleBackColor = true;
             //
+            // labelControlPosition
+            //
+            this.labelControlPosition.AutoSize = true;
+            this.labelControlPosition.Location = new System.Drawing.Point(12, 165);
+            this.labelControlPosition.Name = "labelControlPosition";
+            this.labelControlPosition.Size = new System.Drawing.Size(80, 13);
+            this.labelControlPosition.TabIndex = 7;
+            this.labelControlPosition.Text = "Control position:";
+            //
+            // comboBoxControlPosition
+            //
+            this.comboBoxControlPosition.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBoxControlPosition.FormattingEnabled = true;
+            this.comboBoxControlPosition.Location = new System.Drawing.Point(12, 183);
+            this.comboBoxControlPosition.Name = "comboBoxControlPosition";
+            this.comboBoxControlPosition.Size = new System.Drawing.Size(220, 21);
+            this.comboBoxControlPosition.TabIndex = 8;
+            //
+            // labelSliderOrientation
+            //
+            this.labelSliderOrientation.AutoSize = true;
+            this.labelSliderOrientation.Location = new System.Drawing.Point(258, 165);
+            this.labelSliderOrientation.Name = "labelSliderOrientation";
+            this.labelSliderOrientation.Size = new System.Drawing.Size(88, 13);
+            this.labelSliderOrientation.TabIndex = 9;
+            this.labelSliderOrientation.Text = "Slider orientation:";
+            //
+            // comboBoxSliderOrientation
+            //
+            this.comboBoxSliderOrientation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBoxSliderOrientation.FormattingEnabled = true;
+            this.comboBoxSliderOrientation.Location = new System.Drawing.Point(261, 183);
+            this.comboBoxSliderOrientation.Name = "comboBoxSliderOrientation";
+            this.comboBoxSliderOrientation.Size = new System.Drawing.Size(220, 21);
+            this.comboBoxSliderOrientation.TabIndex = 10;
+            //
             // buttonOK
             //
             this.buttonOK.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.buttonOK.Location = new System.Drawing.Point(447, 175);
+            this.buttonOK.Location = new System.Drawing.Point(447, 225);
             this.buttonOK.Name = "buttonOK";
             this.buttonOK.Size = new System.Drawing.Size(75, 23);
-            this.buttonOK.TabIndex = 7;
+            this.buttonOK.TabIndex = 11;
             this.buttonOK.Text = "OK";
             this.buttonOK.UseVisualStyleBackColor = true;
             this.buttonOK.Click += new System.EventHandler(this.buttonOK_Click);
@@ -112,10 +152,10 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
             //
             this.buttonCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.buttonCancel.Location = new System.Drawing.Point(528, 175);
+            this.buttonCancel.Location = new System.Drawing.Point(528, 225);
             this.buttonCancel.Name = "buttonCancel";
             this.buttonCancel.Size = new System.Drawing.Size(75, 23);
-            this.buttonCancel.TabIndex = 8;
+            this.buttonCancel.TabIndex = 12;
             this.buttonCancel.Text = "Cancel";
             this.buttonCancel.UseVisualStyleBackColor = true;
             //
@@ -125,9 +165,13 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.buttonCancel;
-            this.ClientSize = new System.Drawing.Size(615, 210);
+            this.ClientSize = new System.Drawing.Size(615, 260);
             this.Controls.Add(this.buttonCancel);
             this.Controls.Add(this.buttonOK);
+            this.Controls.Add(this.comboBoxSliderOrientation);
+            this.Controls.Add(this.labelSliderOrientation);
+            this.Controls.Add(this.comboBoxControlPosition);
+            this.Controls.Add(this.labelControlPosition);
             this.Controls.Add(this.checkBoxIsTms);
             this.Controls.Add(this.labelFileCount);
             this.Controls.Add(this.buttonBrowse);
@@ -155,6 +199,10 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
         private System.Windows.Forms.Button buttonBrowse;
         private System.Windows.Forms.Label labelFileCount;
         private System.Windows.Forms.CheckBox checkBoxIsTms;
+        private System.Windows.Forms.Label labelControlPosition;
+        private System.Windows.Forms.ComboBox comboBoxControlPosition;
+        private System.Windows.Forms.Label labelSliderOrientation;
+        private System.Windows.Forms.ComboBox comboBoxSliderOrientation;
         private System.Windows.Forms.Button buttonOK;
         private System.Windows.Forms.Button buttonCancel;
     }

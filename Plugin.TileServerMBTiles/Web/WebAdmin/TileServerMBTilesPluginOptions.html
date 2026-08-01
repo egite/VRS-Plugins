@@ -40,6 +40,29 @@
                                             <label><input type="checkbox" data-bind="checked: IsTms" /> TMS coordinate scheme (Y axis flipped)</label>
                                         </div>
                                     </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label">Control Position</label>
+                                        <div class="col-sm-9">
+                                            <select class="form-control" data-bind="value: ControlPosition">
+                                                <option value="topright">Upper right</option>
+                                                <option value="middleright">Middle right</option>
+                                                <option value="bottomright">Lower right</option>
+                                                <option value="bottomleft">Bottom left</option>
+                                                <option value="middleleft">Middle left</option>
+                                            </select>
+                                            <p class="help-block">Where the map selector and opacity slider appear on the map.</p>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="col-sm-3 control-label">Slider Orientation</label>
+                                        <div class="col-sm-9">
+                                            <select class="form-control" data-bind="value: SliderOrientation">
+                                                <option value="vertical">Vertical (up / down)</option>
+                                                <option value="horizontal">Horizontal (left / right)</option>
+                                            </select>
+                                            <p class="help-block">Direction of the opacity slider below the map selector.</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 

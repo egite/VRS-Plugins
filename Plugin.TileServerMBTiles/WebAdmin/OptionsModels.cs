@@ -8,6 +8,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WebAdmin
         public bool Enabled { get; set; }
         public string FolderPath { get; set; }
         public bool IsTms { get; set; }
+        public string ControlPosition { get; set; }
+        public string SliderOrientation { get; set; }
 
         public ViewModel()
         {
@@ -24,6 +26,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WebAdmin
             Enabled = options.Enabled;
             FolderPath = options.FolderPath ?? "";
             IsTms = options.IsTms;
+            ControlPosition = string.IsNullOrEmpty(options.ControlPosition) ? "topright" : options.ControlPosition;
+            SliderOrientation = string.IsNullOrEmpty(options.SliderOrientation) ? "vertical" : options.SliderOrientation;
         }
 
         public void CopyToSettings(Options options)
@@ -32,6 +36,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WebAdmin
             options.Enabled = Enabled;
             options.FolderPath = FolderPath;
             options.IsTms = IsTms;
+            options.ControlPosition = string.IsNullOrEmpty(ControlPosition) ? "topright" : ControlPosition;
+            options.SliderOrientation = string.IsNullOrEmpty(SliderOrientation) ? "vertical" : SliderOrientation;
         }
     }
 

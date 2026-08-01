@@ -9,6 +9,13 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
     {
         public Options Options { get; set; }
 
+        // Value keys must match the Leaflet positions used by the injected script.
+        private static readonly string[] _PositionValues = { "topright", "middleright", "bottomright", "bottomleft", "middleleft" };
+        private static readonly string[] _PositionLabels = { "Upper right", "Middle right", "Lower right", "Bottom left", "Middle left" };
+
+        private static readonly string[] _OrientationValues = { "vertical", "horizontal" };
+        private static readonly string[] _OrientationLabels = { "Vertical (up / down)", "Horizontal (left / right)" };
+
         public OptionsView()
         {
             InitializeComponent();
@@ -22,6 +29,17 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
                 checkBoxEnabled.Checked = Options.Enabled;
                 textBoxFolder.Text = Options.FolderPath ?? "";
                 checkBoxIsTms.Checked = Options.IsTms;
+
+                comboBoxControlPosition.Items.Clear();
+                comboBoxControlPosition.Items.AddRange(_PositionLabels);
+                var posIndex = Array.IndexOf(_PositionValues, Options.ControlPosition ?? "topright");
+                comboBoxControlPosition.SelectedIndex = posIndex >= 0 ? posIndex : 0;
+
+                comboBoxSliderOrientation.Items.Clear();
+                comboBoxSliderOrientation.Items.AddRange(_OrientationLabels);
+                var orientIndex = Array.IndexOf(_OrientationValues, Options.SliderOrientation ?? "vertical");
+                comboBoxSliderOrientation.SelectedIndex = orientIndex >= 0 ? orientIndex : 0;
+
                 UpdateFileCount();
             }
         }
@@ -63,6 +81,10 @@ namespace VirtualRadar.Plugin.TileServerMBTiles.WinForms
             Options.Enabled = checkBoxEnabled.Checked;
             Options.FolderPath = textBoxFolder.Text.Trim();
             Options.IsTms = checkBoxIsTms.Checked;
+            var posIndex = comboBoxControlPosition.SelectedIndex;
+            Options.ControlPosition = posIndex >= 0 ? _PositionValues[posIndex] : "topright";
+            var orientIndex = comboBoxSliderOrientation.SelectedIndex;
+            Options.SliderOrientation = orientIndex >= 0 ? _OrientationValues[orientIndex] : "vertical";
 
             DialogResult = DialogResult.OK;
             Close();

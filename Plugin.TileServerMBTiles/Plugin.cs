@@ -242,7 +242,16 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
                 });
             }
 
-            var json = Newtonsoft.Json.JsonConvert.SerializeObject(sources);
+            var payload = new {
+                position    = string.IsNullOrEmpty(_Options?.ControlPosition) ? "topright" : _Options.ControlPosition,
+                orientation = string.IsNullOrEmpty(_Options?.SliderOrientation) ? "vertical" : _Options.SliderOrientation,
+                sources     = sources,
+            };
+
+            var json = Newtonsoft.Json.JsonConvert.SerializeObject(payload);
+            // Served fresh so a changed Control Position takes effect on the next page load
+            // without the value being frozen into a cached copy of this response.
+            args.Response.AddHeader("Cache-Control", "no-cache, no-store, must-revalidate");
             var responder = Factory.Resolve<IResponder>();
             responder.SendText(args.Request, args.Response, json, Encoding.UTF8, MimeType.Json);
             args.Handled = true;
@@ -386,6 +395,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("  if(typeof VRS === 'undefined' || typeof L === 'undefined') return;");
             sb.AppendLine();
             sb.AppendLine("  var _sources = null;");
+            sb.AppendLine("  var _position = 'topright';");
+            sb.AppendLine("  var _orientation = 'vertical';");
             sb.AppendLine("  var _mapPlugin = null;");
             sb.AppendLine("  var _leafletMap = null;");
             sb.AppendLine("  var _baseTileLayer = null;");
@@ -397,10 +408,21 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             // Fetch sources from plugin endpoint
             sb.AppendLine("  function fetchSources(callback) {");
             sb.AppendLine("    var xhr = new XMLHttpRequest();");
-            sb.AppendLine("    xhr.open('GET', 'TileServerMBTiles/Sources.json', true);");
+            // Cache-buster: without it a stale copy of an older response shape (which had
+            // no position/orientation fields) can be served, leaving the control stuck.
+            sb.AppendLine("    xhr.open('GET', 'TileServerMBTiles/Sources.json?_=' + new Date().getTime(), true);");
             sb.AppendLine("    xhr.onreadystatechange = function() {");
             sb.AppendLine("      if(xhr.readyState === 4 && xhr.status === 200) {");
-            sb.AppendLine("        try { _sources = JSON.parse(xhr.responseText); } catch(e) { _sources = []; }");
+            sb.AppendLine("        try {");
+            sb.AppendLine("          var data = JSON.parse(xhr.responseText);");
+            sb.AppendLine("          if(data && Array.isArray(data.sources)) {");
+            sb.AppendLine("            _sources = data.sources;");
+            sb.AppendLine("            if(data.position) _position = data.position;");
+            sb.AppendLine("            if(data.orientation) _orientation = data.orientation;");
+            sb.AppendLine("          } else {");
+            sb.AppendLine("            _sources = data || [];");   // tolerate the older array-only response
+            sb.AppendLine("          }");
+            sb.AppendLine("        } catch(e) { _sources = []; }");
             sb.AppendLine("        if(callback) callback();");
             sb.AppendLine("      }");
             sb.AppendLine("    };");
@@ -431,6 +453,22 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("  }");
             sb.AppendLine();
 
+            // Shrink the <select> to fit the currently-selected option so the control
+            // footprint tracks the text instead of the widest option in the list.
+            sb.AppendLine("  function fitSelect(sel) {");
+            sb.AppendLine("    if(!sel || sel.selectedIndex < 0) return;");
+            sb.AppendLine("    var span = document.createElement('span');");
+            sb.AppendLine("    var cs = window.getComputedStyle(sel);");
+            sb.AppendLine("    span.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;';");
+            sb.AppendLine("    span.style.font = cs.font;");
+            sb.AppendLine("    span.textContent = sel.options[sel.selectedIndex].text;");
+            sb.AppendLine("    document.body.appendChild(span);");
+            sb.AppendLine("    var w = span.offsetWidth;");
+            sb.AppendLine("    document.body.removeChild(span);");
+            sb.AppendLine("    sel.style.width = (w + 28) + 'px';"); // room for the dropdown arrow + padding
+            sb.AppendLine("  }");
+            sb.AppendLine();
+
             // Setup
             sb.AppendLine("  function setup() {");
             sb.AppendLine("    if(!_sources || _sources.length === 0) return false;");
@@ -442,6 +480,21 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("    if(!_mapPlugin || !_mapPlugin.isOpen()) return false;");
             sb.AppendLine("    try { _leafletMap = _mapPlugin.getNative(); } catch(e) {}");
             sb.AppendLine("    if(!_leafletMap) return false;");
+            sb.AppendLine();
+
+            // Leaflet only ships four corner positions and applies position:absolute to
+            // the top/bottom corners only. Register vertically-centred middle corners with
+            // fully self-contained inline styles so they don't depend on Leaflet class CSS.
+            sb.AppendLine("    if(_leafletMap._controlContainer && _leafletMap._controlCorners) {");
+            sb.AppendLine("      var makeMiddle = function(name, side) {");
+            sb.AppendLine("        if(_leafletMap._controlCorners[name]) return;");
+            sb.AppendLine("        var c = L.DomUtil.create('div', 'leaflet-middle leaflet-' + side, _leafletMap._controlContainer);");
+            sb.AppendLine("        c.style.cssText = 'position:absolute;z-index:1000;pointer-events:none;top:50%;' + side + ':0;-webkit-transform:translateY(-50%);transform:translateY(-50%);';");
+            sb.AppendLine("        _leafletMap._controlCorners[name] = c;");
+            sb.AppendLine("      };");
+            sb.AppendLine("      makeMiddle('middleleft', 'left');");
+            sb.AppendLine("      makeMiddle('middleright', 'right');");
+            sb.AppendLine("    }");
             sb.AppendLine();
 
             // Find VRS's base tile layer and save its original URL
@@ -464,12 +517,12 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
 
             // Build Leaflet control with dropdown + opacity slider
             sb.AppendLine("    var MapSelect = L.Control.extend({");
-            sb.AppendLine("      options: { position: 'topright' },");
+            sb.AppendLine("      options: { position: _position || 'topright' },");
             sb.AppendLine("      onAdd: function() {");
             sb.AppendLine("        var div = L.DomUtil.create('div', 'leaflet-bar');");
             sb.AppendLine("        div.style.cssText = 'background:#fff;border-radius:4px;padding:4px;';");
             sb.AppendLine("        var sel = L.DomUtil.create('select', '', div);");
-            sb.AppendLine("        sel.style.cssText = 'display:block;width:auto;font-size:13px;border:1px solid #ccc;border-radius:3px;padding:2px 4px;cursor:pointer;background:#fff;';");
+            sb.AppendLine("        sel.style.cssText = 'display:block;width:auto;box-sizing:border-box;font-size:13px;border:1px solid #ccc;border-radius:3px;padding:2px 4px;cursor:pointer;background:#fff;';");
             sb.AppendLine("        var opt = document.createElement('option');");
             sb.AppendLine("        opt.value = '__default__';");
             sb.AppendLine("        opt.textContent = 'Default Map';");
@@ -486,6 +539,7 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("          slider.style.display = isMBTiles ? 'block' : 'none';");
             sb.AppendLine("          if(isMBTiles) updateOpacity(slider.value);");
             sb.AppendLine("          else _baseTileLayer.setOpacity(1);");
+            sb.AppendLine("          fitSelect(sel);");
             sb.AppendLine("        });");
             sb.AppendLine("        var slider = L.DomUtil.create('input', '', div);");
             sb.AppendLine("        slider.type = 'range';");
@@ -493,7 +547,11 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("        var savedOpacity = '100';");
             sb.AppendLine("        try { savedOpacity = localStorage.getItem('vrsMBTilesOpacity') || '100'; } catch(e) {}");
             sb.AppendLine("        slider.value = savedOpacity;");
-            sb.AppendLine("        slider.style.cssText = 'display:none;width:100%;margin-top:4px;cursor:pointer;';");
+            // Slider layout depends on the chosen orientation. Vertical: selector on top,
+            // opacity runs bottom (0) to top (100). Horizontal: original left/right layout.
+            sb.AppendLine("        var vSlider = 'display:none;-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:26px;height:120px;margin:6px auto 0;cursor:pointer;';");
+            sb.AppendLine("        var hSlider = 'display:none;width:100%;margin-top:4px;cursor:pointer;';");
+            sb.AppendLine("        slider.style.cssText = (_orientation === 'horizontal') ? hSlider : vSlider;");
             sb.AppendLine("        slider.addEventListener('input', function() { updateOpacity(slider.value); });");
             sb.AppendLine("        L.DomEvent.disableClickPropagation(div);");
             sb.AppendLine("        L.DomEvent.disableScrollPropagation(div);");
@@ -502,7 +560,7 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("        return div;");
             sb.AppendLine("      }");
             sb.AppendLine("    });");
-            sb.AppendLine("    var ctrl = new MapSelect();");
+            sb.AppendLine("    var ctrl = new MapSelect({ position: _position || 'topright' });");
             sb.AppendLine("    ctrl.addTo(_leafletMap);");
             sb.AppendLine();
 
@@ -515,6 +573,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             sb.AppendLine("      ctrl._slider.style.display = 'block';");
             sb.AppendLine("      updateOpacity(ctrl._slider.value);");
             sb.AppendLine("    }");
+            // Size the selector to its content now that it is attached to the DOM.
+            sb.AppendLine("    fitSelect(ctrl._select);");
             sb.AppendLine();
             sb.AppendLine("    return true;");
             sb.AppendLine("  }");

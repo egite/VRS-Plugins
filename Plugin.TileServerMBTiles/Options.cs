@@ -37,6 +37,28 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
             set { SetField(ref _IsTms, value, nameof(IsTms)); }
         }
 
+        private string _ControlPosition;
+        /// <summary>
+        /// Gets or sets where the map-selector / opacity-slider control is placed on
+        /// the map. One of: topright, middleright, bottomright, bottomleft, middleleft.
+        /// </summary>
+        public string ControlPosition
+        {
+            get { return _ControlPosition; }
+            set { SetField(ref _ControlPosition, value, nameof(ControlPosition)); }
+        }
+
+        private string _SliderOrientation;
+        /// <summary>
+        /// Gets or sets the opacity slider orientation: "vertical" (up/down) or
+        /// "horizontal" (left/right, the original layout).
+        /// </summary>
+        public string SliderOrientation
+        {
+            get { return _SliderOrientation; }
+            set { SetField(ref _SliderOrientation, value, nameof(SliderOrientation)); }
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected virtual void OnPropertyChanged(PropertyChangedEventArgs args)
@@ -62,6 +84,8 @@ namespace VirtualRadar.Plugin.TileServerMBTiles
         {
             FolderPath = "";
             IsTms = true;
+            ControlPosition = "topright";
+            SliderOrientation = "vertical";
         }
     }
 }
