@@ -553,7 +553,7 @@ namespace VirtualRadar.Plugin.RegistrationData
                 source = "faa",
                 db_date = _Options?.LastAircraftDownload.ToString("d-MMM-yyyy") ?? "",
                 pilot_db_date = _Options?.LastAirmenDownload.ToString("d-MMM-yyyy") ?? "",
-                pilot_threshold = _Options?.PilotMatchThreshold ?? 100,
+                pilot_threshold = _Options?.PilotMatchThreshold ?? 120,
                 weight_unit = _Options?.WeightUnit ?? "lbs",
                 ntsb_db_date = _Options?.LastNtsbDownload.ToString("d-MMM-yyyy") ?? "",
                 sdr_db_date = _Options?.LastSdrDownload.ToString("d-MMM-yyyy") ?? "",
@@ -858,7 +858,7 @@ namespace VirtualRadar.Plugin.RegistrationData
                             }
                         }
 
-                        var threshold = _Options?.PilotMatchThreshold ?? 100;
+                        var threshold = _Options?.PilotMatchThreshold ?? 120;
                         hasExactPilot = matches.Any(m => m.Score >= threshold);
 
                         if(!isPink) {

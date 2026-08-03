@@ -441,7 +441,7 @@
       }
 
       // Matched Pilots
-      var pilotThreshold = data.pilot_threshold || 100;
+      var pilotThreshold = data.pilot_threshold || 120;
       var hasExactPilot = data.pilots && data.pilots.some(function(p) { return p.score >= pilotThreshold; });
       var pilotSectionId = 'pilot-section-body';
       html += '<div class="section"><h2 style="cursor:pointer;" onclick="var el=document.getElementById(\'' + pilotSectionId + '\');el.style.display=el.style.display===\'none\'?\'block\':\'none\';">';
