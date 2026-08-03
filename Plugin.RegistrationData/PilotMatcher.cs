@@ -110,6 +110,15 @@ namespace VirtualRadar.Plugin.RegistrationData
                 airman.TryGetValue("first_name", out airmanFirst);
                 airmanFirst = (airmanFirst ?? "").Trim().ToUpperInvariant();
 
+                // The FAA airmen first_name field often embeds the middle
+                // name/initial ("JOHN ALBERT" or "JOHN A"). Compare only the
+                // first token for the first-name score so an exact first name
+                // still scores +100 instead of degrading to a +70 prefix match;
+                // the remainder feeds the middle-name scoring below. Mirrors
+                // E's Flight Data Analysis Tool _match_pilot (extended_lookup.py).
+                var airmanFirstParts = airmanFirst.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                var airmanFirstToken = airmanFirstParts.Length > 0 ? airmanFirstParts[0] : "";
+
                 // Last name scoring
                 if(source == 1) {
                     score -= 15; // Penalty for fuzzy last name
@@ -130,11 +139,11 @@ namespace VirtualRadar.Plugin.RegistrationData
                             score += 40; // Same address + same last name
                         }
                         // Check first name similarity
-                        if(airmanFirst == upperFirst) {
+                        if(airmanFirstToken == upperFirst) {
                             score += 100;
-                        } else if(airmanFirst.StartsWith(upperFirst) || upperFirst.StartsWith(airmanFirst)) {
+                        } else if(airmanFirstToken.StartsWith(upperFirst) || upperFirst.StartsWith(airmanFirstToken)) {
                             score += 70;
-                        } else if(LevenshteinDistance(airmanFirst, upperFirst) <= _MaxDistance) {
+                        } else if(LevenshteinDistance(airmanFirstToken, upperFirst) <= _MaxDistance) {
                             score += 50;
                         }
                     }
@@ -143,11 +152,11 @@ namespace VirtualRadar.Plugin.RegistrationData
                 } else {
                     var upperFirst = firstName.ToUpperInvariant();
 
-                    if(airmanFirst == upperFirst) {
+                    if(airmanFirstToken == upperFirst) {
                         score += 100;
-                    } else if(airmanFirst.StartsWith(upperFirst) || upperFirst.StartsWith(airmanFirst)) {
+                    } else if(airmanFirstToken.StartsWith(upperFirst) || upperFirst.StartsWith(airmanFirstToken)) {
                         score += 70;
-                    } else if(LevenshteinDistance(airmanFirst, upperFirst) <= _MaxDistance) {
+                    } else if(LevenshteinDistance(airmanFirstToken, upperFirst) <= _MaxDistance) {
                         score += 50;
                     } else {
                         continue; // No first name match at all
@@ -185,21 +194,31 @@ namespace VirtualRadar.Plugin.RegistrationData
                 airman.TryGetValue("city", out airmanCity);
                 airman.TryGetValue("state", out airmanState);
 
+                bool locationMatch = false;
                 if(!string.IsNullOrEmpty(street) && !string.IsNullOrEmpty(airmanStreet) &&
                    string.Equals(street.Trim(), airmanStreet.Trim(), StringComparison.OrdinalIgnoreCase)) {
                     score += 50;
+                    locationMatch = true;
                 }
 
                 if(!string.IsNullOrEmpty(city) && string.Equals(city, airmanCity, StringComparison.OrdinalIgnoreCase)) {
                     score += 30;
+                    locationMatch = true;
                 }
 
                 if(!string.IsNullOrEmpty(state) && string.Equals(state, airmanState, StringComparison.OrdinalIgnoreCase)) {
                     score += 20;
+                    locationMatch = true;
                 }
 
+                // "Exact" requires both a strong name score AND some location
+                // corroboration (street/city/state). A name-only +100 hit is a
+                // common-surname coincidence risk, so it caps at "Close" until
+                // an address component agrees. Mirrors the spirit of E's Flight
+                // Data Analysis Tool's 120 acceptance threshold, which a
+                // name-only score can't reach without address points.
                 MatchType matchType;
-                if(score >= 100) matchType = MatchType.Exact;
+                if(score >= 100 && locationMatch) matchType = MatchType.Exact;
                 else if(score >= 70) matchType = MatchType.Close;
                 else matchType = MatchType.Possible;
 
