@@ -2,6 +2,8 @@
 
 A collection of plugins for [Virtual Radar Server](http://www.virtualradarserver.co.uk/) 3.x, targeting both the Windows (.NET Framework 4.8 / System.Data.SQLite) and Mono / Raspberry Pi (Mono.Data.Sqlite) builds.
 
+> **📥 Download & install:** grab the plugin zips from the [**latest release**](https://github.com/egite/VRS-Plugins/releases/latest), then follow the [Installation](#installation) steps below (Windows and Mono / Raspberry Pi). The same zip installs on both platforms.
+
 ## Plugins
 
 ### CustomLinks
