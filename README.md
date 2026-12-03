@@ -66,6 +66,10 @@ A collection of plugins for [Virtual Radar Server](http://www.virtualradarserver
 > - Custom override URLs per source in case official download locations change
 > - Manual "download now" buttons per source in the options dialog
 
+### SmoothMotion
+
+> Moves aircraft icons smoothly across the map instead of jumping at each update. Each aircraft is played back about one report behind, between positions that have actually been received, so icons never overshoot; an icon stops when no newer report has arrived. Trails end at the icon, and "move map with selected aircraft" follows smoothly. Options set the maximum lag (default 5 seconds) and frame rate (default 30).
+
 ### SnapToOwnship
 
 > Adds a control to the web UI that snaps and centres the map on the configured ownship position. Designed to work alongside the Stratux GPS plugin so you can re-centre on your aircraft with one click after panning around.
@@ -191,6 +195,7 @@ build-LiveATC.bat
 build-LogoMarkers.bat
 build-PilotsView.bat
 build-RegistrationData.bat
+build-SmoothMotion.bat
 build-SnapToOwnship.bat
 build-StratuxGPS.bat
 build-TileServerMBTiles.bat

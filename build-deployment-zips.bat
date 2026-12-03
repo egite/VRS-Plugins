@@ -41,6 +41,7 @@ call :build LogoMarkers         Release
 call :build MissingLogos        Release
 call :build PilotsView          Debug
 call :build RegistrationData    Release
+call :build SmoothMotion        Release
 call :build SnapToOwnship       Debug
 call :build StratuxGPS          Release
 call :build TileServerMBTiles   Release

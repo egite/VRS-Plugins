@@ -35,6 +35,7 @@ call :build LiveATC             Release
 call :build LogoMarkers         Release
 call :build MissingLogos        Release
 call :build PilotsView          Debug
+call :build SmoothMotion        Release
 call :build SnapToOwnship       Debug
 call :build StratuxGPS          Release
 call :build TileServerMBTiles   Release

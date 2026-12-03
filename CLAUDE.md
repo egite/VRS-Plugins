@@ -11,7 +11,7 @@ Each plugin ships as `<Name>.zip` at the repo root, containing the compiled DLL,
 
 ## Cutting a GitHub release
 
-Downloads are published as GitHub Releases (one combined release per version, all 10 `<Name>.zip` files attached as assets). The first release is `v1.0.0`; the README's top-of-page "Download & install" pointer links to `/releases/latest`, so it never needs updating per release.
+Downloads are published as GitHub Releases (one combined release per version, all 11 `<Name>.zip` files attached as assets). The first release is `v1.0.0`; the README's top-of-page "Download & install" pointer links to `/releases/latest`, so it never needs updating per release.
 
 **The release zips are only as current as the last build.** Before tagging, make sure every plugin whose source changed has had its `<Name>.zip` rebuilt (see the section above) and committed — a release just attaches the zips as they exist at that commit.
 
@@ -26,7 +26,7 @@ To cut a new version (bump the version as appropriate — patch for zip refreshe
    ```sh
    gh release create v1.0.1 --title "VRS Plugins v1.0.1" --notes-file <notes.md> \
      CustomLinks.zip DeselectAircraft.zip LiveATC.zip LogoMarkers.zip MissingLogos.zip \
-     PilotsView.zip RegistrationData.zip SnapToOwnship.zip StratuxGPS.zip TileServerMBTiles.zip
+     PilotsView.zip RegistrationData.zip SmoothMotion.zip SnapToOwnship.zip StratuxGPS.zip TileServerMBTiles.zip
    ```
 
 Publishing a release is outward-facing — confirm with the user before running `gh release create`.
