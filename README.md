@@ -191,8 +191,10 @@ Per-plugin build scripts are in the repo root:
 
 ```
 build-CustomLinks.bat
+build-DeselectAircraft.bat
 build-LiveATC.bat
 build-LogoMarkers.bat
+build-MissingLogos.bat
 build-PilotsView.bat
 build-RegistrationData.bat
 build-SmoothMotion.bat
