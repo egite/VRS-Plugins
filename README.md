@@ -72,7 +72,7 @@ A collection of plugins for [Virtual Radar Server](http://www.virtualradarserver
 
 ### SnapToOwnship
 
-> Adds a control to the web UI that snaps and centres the map on the configured ownship position. Designed to work alongside the Stratux GPS plugin so you can re-centre on your aircraft with one click after panning around.
+> Adds a control to the web UI that snaps and centres the map on the configured ownship position. Designed to work alongside the Stratux GPS plugin so you can re-centre on your aircraft with one click after panning around. When your aircraft is not on the map, it centres on the GPS position from the Stratux GPS plugin instead.
 
 ### Stratux GPS
 

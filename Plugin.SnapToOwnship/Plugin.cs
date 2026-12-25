@@ -23,7 +23,7 @@ namespace VirtualRadar.Plugin.SnapToOwnship
         public string Id { get { return "VirtualRadarServer.Plugin.SnapToOwnship"; } }
         public string PluginFolder { get; set; }
         public string Name { get { return "Snap to Ownship"; } }
-        public string Version { get { return "1.0.0"; } }
+        public string Version { get { return "1.1.0"; } }
 
         private string _Status;
         public string Status
@@ -242,8 +242,38 @@ namespace VirtualRadar.Plugin.SnapToOwnship
             sb.AppendLine("    });");
             sb.AppendLine("  }");
             sb.AppendLine();
-            sb.AppendLine("  function snapWithIcao(icaoUpper) {");
-            sb.AppendLine("    if(!icaoUpper) { console.warn('[SnapToOwnship] no ownship ICAO configured'); return; }");
+            // No ownship on the map: use the GPS position the Stratux GPS plugin serves, if that
+            // plugin is installed and has a fix. If not, say so on the button, or a press seems dead.
+            sb.AppendLine("  function snapToGps(btn) {");
+            sb.AppendLine("    $.ajax({");
+            sb.AppendLine("      url: 'Stratux/Location.json',");
+            sb.AppendLine("      method: 'GET',");
+            sb.AppendLine("      dataType: 'json',");
+            sb.AppendLine("      cache: false,");
+            sb.AppendLine("      success: function(data) {");
+            sb.AppendLine("        var mp = getMapPlugin();");
+            sb.AppendLine("        if(!mp || !data || !data.has || typeof data.lat !== 'number' || typeof data.lng !== 'number') { notify(btn, 'No ownship or GPS'); return; }");
+            // A moving map would jump straight back to the aircraft it is following.
+            sb.AppendLine("        var ps = getPageSettings();");
+            sb.AppendLine("        if(ps && ps.aircraftPlotter && ps.aircraftPlotter.getMovingMap && ps.aircraftPlotter.getMovingMap() && ps.aircraftList && ps.aircraftList.getSelectedAircraft()) {");
+            sb.AppendLine("          ps.aircraftList.setSelectedAircraft(null, false);");
+            sb.AppendLine("        }");
+            sb.AppendLine("        var pos = { lat: data.lat, lng: data.lng };");
+            sb.AppendLine("        if(mp.panTo) mp.panTo(pos); else mp.setCenter(pos);");
+            sb.AppendLine("        notify(btn, 'Snapped to GPS');");
+            sb.AppendLine("      },");
+            sb.AppendLine("      error: function() { notify(btn, 'No ownship or GPS'); }");
+            sb.AppendLine("    });");
+            sb.AppendLine("  }");
+            sb.AppendLine();
+            sb.AppendLine("  function notify(btn, text) {");
+            sb.AppendLine("    btn.textContent = text;");
+            sb.AppendLine("    clearTimeout(btn._snapTimer);");
+            sb.AppendLine("    btn._snapTimer = setTimeout(function() { btn.textContent = 'Snap to Ownship'; }, 2500);");
+            sb.AppendLine("  }");
+            sb.AppendLine();
+            sb.AppendLine("  function snapWithIcao(icaoUpper, btn) {");
+            sb.AppendLine("    if(!icaoUpper) { snapToGps(btn); return; }");
             sb.AppendLine("    var ps = getPageSettings();");
             sb.AppendLine("    var mp = getMapPlugin();");
             sb.AppendLine("    if(!mp) { console.warn('[SnapToOwnship] map plugin not available'); return; }");
@@ -256,6 +286,7 @@ namespace VirtualRadar.Plugin.SnapToOwnship
             sb.AppendLine("    }");
             // Fallback: aircraft not yet in the local list (or no position yet). Fetch AircraftList.json,
             // recenter on whatever the server has, and retry selecting once the live list catches up.
+            // Not there either: go to the GPS position.
             sb.AppendLine("    $.ajax({");
             sb.AppendLine("      url: 'AircraftList.json',");
             sb.AppendLine("      method: 'GET',");
@@ -268,7 +299,7 @@ namespace VirtualRadar.Plugin.SnapToOwnship
             sb.AppendLine("          if(acList[i].Icao && acList[i].Icao.toUpperCase() === icaoUpper) { found = acList[i]; break; }");
             sb.AppendLine("        }");
             sb.AppendLine("        if(!found || found.Lat == null || found.Long == null) {");
-            sb.AppendLine("          console.warn('[SnapToOwnship] ownship ICAO ' + icaoUpper + ' not found in AircraftList.json (no position yet?)');");
+            sb.AppendLine("          snapToGps(btn);");
             sb.AppendLine("          return;");
             sb.AppendLine("        }");
             sb.AppendLine("        var mp2 = getMapPlugin();");
@@ -285,7 +316,7 @@ namespace VirtualRadar.Plugin.SnapToOwnship
             sb.AppendLine("        };");
             sb.AppendLine("        setTimeout(trySelect, 500);");
             sb.AppendLine("      },");
-            sb.AppendLine("      error: function(xhr, status, err) { console.warn('[SnapToOwnship] AircraftList.json fetch failed: ' + status + ' ' + err); }");
+            sb.AppendLine("      error: function(xhr, status, err) { console.warn('[SnapToOwnship] AircraftList.json fetch failed: ' + status + ' ' + err); snapToGps(btn); }");
             sb.AppendLine("    });");
             sb.AppendLine("  }");
             sb.AppendLine();
@@ -301,7 +332,7 @@ namespace VirtualRadar.Plugin.SnapToOwnship
             sb.AppendLine("    $(btn).on('click', function(e) {");
             sb.AppendLine("      e.preventDefault();");
             sb.AppendLine("      e.stopPropagation();");
-            sb.AppendLine("      fetchCurrentIcao(function(icao) { snapWithIcao(icao); });");
+            sb.AppendLine("      fetchCurrentIcao(function(icao) { snapWithIcao(icao, btn); });");
             sb.AppendLine("    });");
             // Leaflet: clicks on .leaflet-control descendants still propagate to the map by default,
             // which can trigger pan/zoom/marker handlers that fight the recenter. Suppress that.
